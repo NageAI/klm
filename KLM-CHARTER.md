@@ -32,7 +32,7 @@ To prevent scope creep — these are intentional non-goals:
 - **Not a model.** KLM is the *output shape* of any model that wishes to be epistemic-grade; how the model produces those values is out of KLM scope.
 - **Not a UI.** OUTCROP (forthcoming) visualises KLM data; the visualisation choices are not part of the spec.
 
-## 3. Known reconciliation issue — EpiLabel vocabulary
+## 3. EpiLabel reconciliation — **resolved by RFC-0005** (2026-05-14)
 
 Two distinct six-value vocabularies for `EpiLabel` exist in the Nage corpus:
 
@@ -41,17 +41,14 @@ Two distinct six-value vocabularies for `EpiLabel` exist in the Nage corpus:
 | RILL Spec 03 §3.1 (locked) | `STABLE`, `PROBABLE`, `UNCERTAIN`, `CONTESTED`, `OUTDATED`, `SPECULATIVE` |
 | Foundation `NAGE_ECOSYSTEM.md` §"4. 6 Epistemic Labels" | `empirical_high`, `empirical_medium`, `empirical_low`, `synthetic_high`, `synthetic_medium`, `expert_curated` |
 
-These overlap conceptually but do not map 1:1. The RILL Spec 03 vocabulary is locked in the wire format and shipped across all reference implementations; the Foundation vocabulary names appear in narrative documentation but not in code.
+These describe **different conceptual dimensions**, not synonymous lists. RFC-0005 (`nageai-os/rfcs/RFC-0005-epilabel-reconciliation.md`, Accepted 2026-05-14) resolves the relationship:
 
-**Resolution path:** a forthcoming **`nageai-os` RFC (RFC-0005 — EpiLabel reconciliation)** will:
+1. **RILL Spec 03 §3.1 is the canonical wire-level vocabulary** for `Gamma.epistemic_label` (state — current epistemic status of knowledge). No proto change.
+2. **Foundation vocabulary is narrative-shorthand-only** (origin + grade — provenance + confidence band). It does not denote wire-level values. A v0.2 emitter sending `"empirical_high"` produces an invalid frame.
+3. **A future provenance field, if needed, ships separately** — sketch `Gamma.origin_label` in a later RFC, not as competing values for `epistemic_label`.
+4. **Translation table** for prose migration is in RFC-0005 §"Translation guidance for legacy prose".
 
-1. Decide whether the Foundation vocabulary deprecates or augments the RILL vocabulary.
-2. Define translation rules between them (if both stay).
-3. Set the canonical KLM v1.0 vocabulary.
-
-Until RFC-0005 lands, **RILL Spec 03 §3.1 is the canonical wire-level vocabulary** for any system speaking RILL. The Foundation vocabulary remains valid prose-level commentary.
-
-Implementations should not assume the Foundation values are legal `Frame.gamma.epistemic_label` values — they aren't, today.
+KLM v1.0 spec inherits this resolution: documents only the six RILL values for `epistemic_label`; carries a short narrative-note subsection citing RFC-0005 + the translation table.
 
 ## 4. Reference implementations
 
